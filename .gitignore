@@ -1,0 +1,80 @@
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Python virtual environments
+.venv/
+venv/
+
+# Python generated files
+__pycache__/
+*.py[cod]
+
+# Local SQLite databases
+*.sqlite3
+
+# Test caches
+.pytest_cache/
+
+# KHADAMAT local backups
+/auth_final_backup_*/
+/auth_ui_backup_*/
+/catalog_ui_backup_*/
+/mobile_lib_backup_before_ui/
+/otp03_backup_*/
+/_auth_package/
+/*_backup.dart
+/*_before_*.dart
+.khadamat-ui-backups/
+android_id_backup/
+*.zip
+
+# Flutter and Android generated files
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+build/
+coverage/
+.gradle/
+.idea/
+*.iml
+local.properties
+
+# Private credentials
+key.properties
+*.jks
+*.keystore
+*.pem
+*.key
+*service-account*.json
+*client_secret*.json
+
+# Logs and temporary files
+*.log
+*.tmp
+*.swp
+.DS_Store
+Thumbs.db
+
+# Python and testing caches
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+
+# Additional local files
+.kotlin/
+*.sqlite3-wal
+*.sqlite3-shm
+*.p12
+*.pfx
+
+
+# Additional backup files
+*.backup_*
+*.bak
+
