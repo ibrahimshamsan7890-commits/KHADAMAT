@@ -1,4 +1,3 @@
-// KHADAMAT CUSTOMER UI V3 — existing auth and live catalog are preserved.
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -33,7 +32,9 @@ class _CustomerShellState extends State<CustomerShell> {
 
   @override
   void dispose() {
-    if (widget.catalogApi == null) _api.dispose();
+    if (widget.catalogApi == null) {
+      _api.dispose();
+    }
     super.dispose();
   }
 
@@ -51,22 +52,18 @@ class _CustomerShellState extends State<CustomerShell> {
         backgroundColor: AppColors.palladian,
         body: SafeArea(
           bottom: false,
-          // IndexedStack marks inactive tabs as offstage.
-          // This preserves tab state while keeping hidden pages out of
-          // find.text(...), accessibility, and user-facing focus traversal.
-          // Each tab still animates in with the AnimatedSlide/Opacity below.
           child: IndexedStack(
             index: _selectedTab,
             children: [
               for (var index = 0; index < pages.length; index++)
                 AnimatedSlide(
-                  duration: const Duration(milliseconds: 260),
+                  duration: const Duration(milliseconds: 280),
                   curve: Curves.easeOutCubic,
                   offset: _selectedTab == index
                       ? Offset.zero
-                      : const Offset(0.025, 0),
+                      : const Offset(0.03, 0),
                   child: AnimatedOpacity(
-                    duration: const Duration(milliseconds: 240),
+                    duration: const Duration(milliseconds: 230),
                     curve: Curves.easeInOutCubic,
                     opacity: _selectedTab == index ? 1 : 0,
                     child: IgnorePointer(
@@ -84,17 +81,19 @@ class _CustomerShellState extends State<CustomerShell> {
         bottomNavigationBar: SafeArea(
           top: false,
           child: Container(
-            margin: const EdgeInsets.fromLTRB(16, 3, 16, 9),
-            padding: const EdgeInsets.all(7),
+            margin: const EdgeInsets.fromLTRB(16, 2, 16, 10),
+            padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
               color: AppColors.softWhite,
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: AppColors.oatmeal),
+              borderRadius: BorderRadius.circular(28),
+              border: Border.all(
+                color: AppColors.oatmeal.withValues(alpha: 0.92),
+              ),
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.abyssalBlue.withValues(alpha: 0.09),
+                  color: AppColors.abyssalBlue.withValues(alpha: 0.10),
                   blurRadius: 20,
-                  offset: const Offset(0, 6),
+                  offset: const Offset(0, 8),
                 ),
               ],
             ),
@@ -149,14 +148,14 @@ class _BottomDestination extends StatelessWidget {
         label: title,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(20),
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 240),
+            duration: const Duration(milliseconds: 260),
             curve: Curves.easeOutCubic,
-            height: 62,
+            height: 64,
             decoration: BoxDecoration(
-              color: selected ? AppColors.blueFantastic : AppColors.softWhite,
-              borderRadius: BorderRadius.circular(18),
+              color: selected ? AppColors.blueFantastic : Colors.transparent,
+              borderRadius: BorderRadius.circular(20),
             ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -164,7 +163,7 @@ class _BottomDestination extends StatelessWidget {
                 AnimatedScale(
                   duration: const Duration(milliseconds: 240),
                   curve: Curves.easeOutBack,
-                  scale: selected ? 1.08 : 1,
+                  scale: selected ? 1.08 : 1.0,
                   child: Icon(
                     icon,
                     color: selected
@@ -175,13 +174,13 @@ class _BottomDestination extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 AnimatedDefaultTextStyle(
-                  duration: const Duration(milliseconds: 240),
+                  duration: const Duration(milliseconds: 220),
                   style: TextStyle(
                     color: selected
                         ? AppColors.softWhite
                         : AppColors.blueFantastic,
-                    fontSize: 12,
-                    fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                    fontSize: 12.5,
+                    fontWeight: selected ? FontWeight.w800 : FontWeight.w700,
                   ),
                   child: Text(title),
                 ),
@@ -196,6 +195,7 @@ class _BottomDestination extends StatelessWidget {
 
 class _CustomerAccountPage extends StatefulWidget {
   const _CustomerAccountPage({required this.email, required this.onLogout});
+
   final String email;
   final Future<void> Function() onLogout;
 
@@ -208,7 +208,9 @@ class _CustomerAccountPageState extends State<_CustomerAccountPage> {
   String? _error;
 
   Future<void> _signOut() async {
-    if (_busy) return;
+    if (_busy) {
+      return;
+    }
     setState(() {
       _busy = true;
       _error = null;
@@ -216,10 +218,14 @@ class _CustomerAccountPageState extends State<_CustomerAccountPage> {
     try {
       await widget.onLogout();
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       setState(() => _error = 'تعذر تسجيل الخروج. حاول مرة أخرى.');
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) {
+        setState(() => _busy = false);
+      }
     }
   }
 
@@ -244,11 +250,18 @@ class _CustomerAccountPageState extends State<_CustomerAccountPage> {
         ),
         const SizedBox(height: 12),
         Container(
-          padding: const EdgeInsets.all(19),
+          padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
             color: AppColors.softWhite,
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(22),
             border: Border.all(color: AppColors.oatmeal),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.abyssalBlue.withValues(alpha: 0.06),
+                blurRadius: 18,
+                offset: const Offset(0, 8),
+              ),
+            ],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -304,7 +317,7 @@ class _CustomerAccountPageState extends State<_CustomerAccountPage> {
               backgroundColor: AppColors.softWhite,
               side: const BorderSide(color: AppColors.gold, width: 1.4),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(18),
               ),
             ),
             label: Text(

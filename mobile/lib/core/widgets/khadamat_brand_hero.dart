@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 
-/// Branded hero using the project's approved solid-color palette.
-/// The square icon is a temporary in-app brand mark, not an official logo file.
 class KhadamatBrandHero extends StatelessWidget {
   const KhadamatBrandHero({
     super.key,
@@ -18,56 +16,69 @@ class KhadamatBrandHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(26),
-      child: ColoredBox(
-        color: AppColors.blueFantastic,
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0.92, end: 1),
+      duration: const Duration(milliseconds: 460),
+      curve: Curves.easeOutCubic,
+      builder: (context, value, child) {
+        return Transform.scale(
+          scale: value,
+          child: Opacity(opacity: value, child: child),
+        );
+      },
+      child: Container(
+        decoration: BoxDecoration(
+          color: AppColors.blueFantastic,
+          borderRadius: BorderRadius.circular(28),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.abyssalBlue.withValues(alpha: 0.12),
+              blurRadius: 24,
+              offset: const Offset(0, 10),
+            ),
+          ],
+        ),
+        clipBehavior: Clip.antiAlias,
         child: Stack(
-          clipBehavior: Clip.hardEdge,
           children: [
             Positioned(
-              left: -65,
-              top: -55,
-              child: Container(
-                width: 205,
-                height: 205,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    width: 1.5,
-                    color: AppColors.champagne.withValues(alpha: 0.30),
-                  ),
-                ),
-              ),
+              left: -44,
+              top: -56,
+              child: _DecorCircle(size: 170, alpha: 0.18),
+            ),
+            const Positioned(
+              left: 26,
+              top: 22,
+              child: _DecorCircle(size: 92, alpha: 0.09),
             ),
             Positioned(
-              left: 8,
-              top: 8,
-              child: Container(
-                width: 108,
-                height: 108,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: AppColors.champagne.withValues(alpha: 0.15),
-                  ),
-                ),
-              ),
-            ),
-            Positioned(
-              left: 28,
-              bottom: -34,
+              left: 18,
+              bottom: -30,
               child: Transform.rotate(
-                angle: 0.55,
+                angle: 0.62,
                 child: Container(
-                  width: 90,
-                  height: 90,
+                  width: 110,
+                  height: 110,
                   decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(28),
                     border: Border.all(
-                      color: AppColors.champagne.withValues(alpha: 0.20),
+                      color: AppColors.champagne.withValues(alpha: 0.14),
+                      width: 1.5,
                     ),
-                    borderRadius: BorderRadius.circular(18),
                   ),
+                ),
+              ),
+            ),
+            Positioned(
+              right: -20,
+              top: 44,
+              child: Container(
+                width: 110,
+                height: 110,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(30),
+                  gradient: null,
+                  color: AppColors.abyssalBlue.withValues(alpha: 0.12),
                 ),
               ),
             ),
@@ -79,103 +90,103 @@ class KhadamatBrandHero extends StatelessWidget {
                   Row(
                     children: [
                       Container(
-                        width: 42,
-                        height: 42,
+                        width: 48,
+                        height: 48,
                         decoration: BoxDecoration(
                           color: AppColors.abyssalBlue,
-                          borderRadius: BorderRadius.circular(13),
+                          borderRadius: BorderRadius.circular(16),
                           border: Border.all(
                             color: AppColors.champagne.withValues(alpha: 0.65),
                           ),
                         ),
-                        child: const Icon(
-                          Icons.widgets_rounded,
-                          color: AppColors.champagne,
-                          size: 24,
+                        child: Padding(
+                          padding: const EdgeInsets.all(5),
+                          child: Image.asset(
+                            'assets/images/khadamat_logo.png',
+                            fit: BoxFit.contain,
+                            errorBuilder: (_, _, _) => const Icon(
+                              Icons.widgets_rounded,
+                              color: AppColors.champagne,
+                              size: 24,
+                            ),
+                          ),
                         ),
                       ),
-                      const SizedBox(width: 10),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            'خدمات',
-                            style: TextStyle(
-                              color: AppColors.softWhite,
-                              fontWeight: FontWeight.w800,
-                              fontSize: 17,
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'خدمات',
+                              style: TextStyle(
+                                color: AppColors.softWhite,
+                                fontWeight: FontWeight.w800,
+                                fontSize: 18,
+                              ),
                             ),
-                          ),
-                          Text(
-                            eyebrow,
-                            textDirection: TextDirection.ltr,
-                            style: const TextStyle(
-                              color: AppColors.champagne,
-                              fontSize: 10,
-                              letterSpacing: 1,
-                              fontWeight: FontWeight.w700,
+                            const SizedBox(height: 2),
+                            Text(
+                              eyebrow,
+                              textDirection: TextDirection.ltr,
+                              style: const TextStyle(
+                                color: AppColors.champagne,
+                                fontSize: 10.5,
+                                letterSpacing: 1.1,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 29),
+                  const SizedBox(height: 28),
                   Text(
                     title,
                     style: const TextStyle(
                       color: AppColors.softWhite,
-                      fontSize: 27,
-                      height: 1.3,
+                      fontSize: 28,
+                      height: 1.28,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 10),
                   Text(
                     subtitle,
                     style: const TextStyle(
                       color: AppColors.palladian,
-                      fontSize: 13.5,
-                      height: 1.7,
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 7,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.abyssalBlue,
-                      borderRadius: BorderRadius.circular(24),
-                      border: Border.all(
-                        color: AppColors.champagne.withValues(alpha: 0.38),
-                      ),
-                    ),
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.auto_awesome_rounded,
-                          color: AppColors.champagne,
-                          size: 15,
-                        ),
-                        SizedBox(width: 7),
-                        Text(
-                          'حلول تناسب احتياجك',
-                          style: TextStyle(
-                            color: AppColors.softWhite,
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
+                      fontSize: 14,
+                      height: 1.75,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
                 ],
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DecorCircle extends StatelessWidget {
+  const _DecorCircle({required this.size, required this.alpha});
+
+  final double size;
+  final double alpha;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: AppColors.champagne.withValues(alpha: alpha),
+          width: 1.5,
         ),
       ),
     );

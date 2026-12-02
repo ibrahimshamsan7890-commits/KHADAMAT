@@ -1,9 +1,9 @@
-// KHADAMAT CATALOG UI V3 — live Django catalog with refreshed presentation.
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/khadamat_brand_hero.dart';
 import '../data/catalog_api.dart';
+import '../../forms/presentation/service_form_preview.dart';
 
 const _surface = AppColors.softWhite;
 const _text = AppColors.abyssalBlue;
@@ -22,12 +22,14 @@ String? _sectorImage(String slug) {
 
 class _CatalogHomeData {
   const _CatalogHomeData(this.sectors, this.services);
+
   final List<CatalogSector> sectors;
   final List<CatalogService> services;
 }
 
 class SectorHomePage extends StatefulWidget {
   const SectorHomePage({super.key, required this.api, required this.onOpenAll});
+
   final CatalogApi api;
   final VoidCallback onOpenAll;
 
@@ -56,7 +58,7 @@ class _SectorHomePageState extends State<SectorHomePage> {
     try {
       await next;
     } catch (_) {
-      // FutureBuilder displays the error and offers a retry button.
+      // Error UI is rendered by FutureBuilder.
     }
   }
 
@@ -72,10 +74,12 @@ class _SectorHomePageState extends State<SectorHomePage> {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
             children: [
-              const _PageHeader(
-                eyebrow: 'KHADAMAT',
-                title: 'اكتشف خدماتنا',
-                subtitle: 'اختر القطاع المناسب، وتصفّح خدماته بسهولة.',
+              const _AnimatedEntrance(
+                child: _PageHeader(
+                  eyebrow: 'KHADAMAT',
+                  title: 'اكتشف خدماتنا',
+                  subtitle: 'اختر القطاع المناسب، وتصفّح خدماته بسهولة.',
+                ),
               ),
               const SizedBox(height: 24),
               if (snapshot.connectionState != ConnectionState.done)
@@ -88,15 +92,27 @@ class _SectorHomePageState extends State<SectorHomePage> {
               else if (snapshot.data == null || snapshot.data!.sectors.isEmpty)
                 const _EmptySection(message: 'لا توجد قطاعات متاحة حاليًا.')
               else ...[
+                const Padding(
+                  padding: EdgeInsetsDirectional.only(start: 4),
+                  child: Text(
+                    'القطاعات',
+                    style: TextStyle(
+                      fontSize: 19,
+                      fontWeight: FontWeight.w800,
+                      color: _text,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 6),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
-                      'القطاعات',
-                      style: TextStyle(
-                        fontSize: 19,
-                        fontWeight: FontWeight.w800,
-                        color: _text,
+                    Text(
+                      '${snapshot.data!.sectors.length} قطاعات جاهزة للتصفح',
+                      style: const TextStyle(
+                        color: _muted,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 12.5,
                       ),
                     ),
                     TextButton(
@@ -108,27 +124,36 @@ class _SectorHomePageState extends State<SectorHomePage> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
-                ...snapshot.data!.sectors.map((sector) {
-                  final count = snapshot.data!.services
-                      .where((service) => service.sectorId == sector.id)
-                      .length;
-                  return Padding(
+                const SizedBox(height: 8),
+                for (
+                  var index = 0;
+                  index < snapshot.data!.sectors.length;
+                  index++
+                )
+                  Padding(
                     padding: const EdgeInsets.only(bottom: 14),
-                    child: _SectorCard(
-                      sector: sector,
-                      servicesCount: count,
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => SectorServicesPage(
-                            api: widget.api,
-                            sector: sector,
+                    child: _AnimatedEntrance(
+                      delayMs: 40 * index,
+                      child: _SectorCard(
+                        sector: snapshot.data!.sectors[index],
+                        servicesCount: snapshot.data!.services
+                            .where(
+                              (service) =>
+                                  service.sectorId ==
+                                  snapshot.data!.sectors[index].id,
+                            )
+                            .length,
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => SectorServicesPage(
+                              api: widget.api,
+                              sector: snapshot.data!.sectors[index],
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  );
-                }),
+                  ),
               ],
             ],
           ),
@@ -144,6 +169,7 @@ class _SectorCard extends StatelessWidget {
     required this.servicesCount,
     required this.onTap,
   });
+
   final CatalogSector sector;
   final int servicesCount;
   final VoidCallback onTap;
@@ -154,26 +180,26 @@ class _SectorCard extends StatelessWidget {
     final artworkSize = MediaQuery.sizeOf(context).width < 380 ? 98.0 : 112.0;
     return Material(
       color: _surface,
-      elevation: 1.2,
-      shadowColor: AppColors.abyssalBlue.withValues(alpha: 0.13),
-      borderRadius: BorderRadius.circular(22),
+      elevation: 0.8,
+      shadowColor: AppColors.abyssalBlue.withValues(alpha: 0.10),
+      borderRadius: BorderRadius.circular(24),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(24),
         child: Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
             border: Border.all(
-              color: AppColors.oatmeal.withValues(alpha: 0.70),
+              color: AppColors.oatmeal.withValues(alpha: 0.76),
             ),
-            borderRadius: BorderRadius.circular(22),
+            borderRadius: BorderRadius.circular(24),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsetsDirectional.only(start: 3),
+                  padding: const EdgeInsetsDirectional.only(start: 4),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -182,32 +208,58 @@ class _SectorCard extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontSize: 16,
+                          fontSize: 16.5,
                           fontWeight: FontWeight.w800,
                           height: 1.35,
                           color: _text,
                         ),
                       ),
-                      const SizedBox(height: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 9,
-                          vertical: 5,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.palladian,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Text(
-                          '$servicesCount ${servicesCount == 1 ? 'خدمة' : 'خدمات'}',
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: _muted,
-                            fontWeight: FontWeight.w600,
+                      const SizedBox(height: 9),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 6,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.palladian,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Text(
+                              '$servicesCount ${servicesCount == 1 ? 'خدمة' : 'خدمات'}',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: _muted,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
                           ),
-                        ),
+                          if (sector.description.trim().isNotEmpty)
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 6,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.softWhite,
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(color: AppColors.oatmeal),
+                              ),
+                              child: const Text(
+                                'تفاصيل أكثر',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: AppColors.truffleTrouble,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
-                      const SizedBox(height: 13),
+                      const SizedBox(height: 14),
                       const Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -233,7 +285,7 @@ class _SectorCard extends StatelessWidget {
               ),
               const SizedBox(width: 10),
               ClipRRect(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(18),
                 child: SizedBox(
                   width: artworkSize,
                   height: artworkSize,
@@ -275,13 +327,16 @@ class _SectorCard extends StatelessWidget {
 
 class AllServicesPage extends StatefulWidget {
   const AllServicesPage({super.key, required this.api});
+
   final CatalogApi api;
+
   @override
   State<AllServicesPage> createState() => _AllServicesPageState();
 }
 
 class _AllServicesPageState extends State<AllServicesPage> {
   late Future<List<CatalogService>> _future;
+
   @override
   void initState() {
     super.initState();
@@ -324,16 +379,21 @@ class _AllServicesPageState extends State<AllServicesPage> {
               else if (snapshot.data == null || snapshot.data!.isEmpty)
                 const _EmptySection(message: 'لا توجد خدمات متاحة حاليًا.')
               else
-                ...snapshot.data!.map(
-                  (service) => Padding(
+                for (var index = 0; index < snapshot.data!.length; index++)
+                  Padding(
                     padding: const EdgeInsets.only(bottom: 12),
-                    child: _ServiceCard(
-                      service: service,
-                      onTap: () =>
-                          _openService(context, widget.api, service.id),
+                    child: _AnimatedEntrance(
+                      delayMs: index * 28,
+                      child: _ServiceCard(
+                        service: snapshot.data![index],
+                        onTap: () => _openService(
+                          context,
+                          widget.api,
+                          snapshot.data![index].id,
+                        ),
+                      ),
                     ),
                   ),
-                ),
             ],
           ),
         );
@@ -348,8 +408,10 @@ class SectorServicesPage extends StatefulWidget {
     required this.api,
     required this.sector,
   });
+
   final CatalogApi api;
   final CatalogSector sector;
+
   @override
   State<SectorServicesPage> createState() => _SectorServicesPageState();
 }
@@ -397,7 +459,7 @@ class _SectorServicesPageState extends State<SectorServicesPage> {
                 if (_sectorImage(widget.sector.slug) != null)
                   Center(
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(24),
                       child: Image.asset(
                         _sectorImage(widget.sector.slug)!,
                         width: 185,
@@ -435,16 +497,21 @@ class _SectorServicesPageState extends State<SectorServicesPage> {
                     message: 'لا توجد خدمات متاحة في هذا القطاع.',
                   )
                 else
-                  ...snapshot.data!.map(
-                    (service) => Padding(
+                  for (var index = 0; index < snapshot.data!.length; index++)
+                    Padding(
                       padding: const EdgeInsets.only(bottom: 12),
-                      child: _ServiceCard(
-                        service: service,
-                        onTap: () =>
-                            _openService(context, widget.api, service.id),
+                      child: _AnimatedEntrance(
+                        delayMs: index * 28,
+                        child: _ServiceCard(
+                          service: snapshot.data![index],
+                          onTap: () => _openService(
+                            context,
+                            widget.api,
+                            snapshot.data![index].id,
+                          ),
+                        ),
                       ),
                     ),
-                  ),
               ],
             ),
           ),
@@ -468,14 +535,17 @@ class ServiceDetailPage extends StatefulWidget {
     required this.api,
     required this.serviceId,
   });
+
   final CatalogApi api;
   final int serviceId;
+
   @override
   State<ServiceDetailPage> createState() => _ServiceDetailPageState();
 }
 
 class _ServiceDetailPageState extends State<ServiceDetailPage> {
   late Future<CatalogService> _future;
+
   @override
   void initState() {
     super.initState();
@@ -519,49 +589,108 @@ class _ServiceDetailPageState extends State<ServiceDetailPage> {
                     onRetry: _refresh,
                   )
                 else if (service != null) ...[
-                  const SizedBox(height: 6),
-                  Text(
-                    service.sectorName,
-                    style: const TextStyle(
-                      color: AppColors.truffleTrouble,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
+                  _AnimatedEntrance(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          service.sectorName,
+                          style: const TextStyle(
+                            color: AppColors.truffleTrouble,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          service.name,
+                          style: const TextStyle(
+                            color: _text,
+                            fontSize: 27,
+                            fontWeight: FontWeight.w800,
+                            height: 1.25,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(height: 12),
-                  Text(
-                    service.name,
-                    style: const TextStyle(
-                      color: _text,
-                      fontSize: 26,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  Container(
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: _surface,
-                      border: Border.all(color: _border),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text(
-                      service.description.trim().isNotEmpty
-                          ? service.description
-                          : service.shortDescription.trim().isNotEmpty
-                          ? service.shortDescription
-                          : 'سيتم إضافة تفاصيل هذه الخدمة من لوحة الإدارة.',
-                      style: const TextStyle(
-                        color: _muted,
-                        height: 1.75,
-                        fontSize: 15,
+                  const SizedBox(height: 18),
+                  _AnimatedEntrance(
+                    delayMs: 60,
+                    child: Container(
+                      padding: const EdgeInsets.all(20),
+                      decoration: BoxDecoration(
+                        color: _surface,
+                        border: Border.all(color: _border),
+                        borderRadius: BorderRadius.circular(22),
+                      ),
+                      child: Text(
+                        service.description.trim().isNotEmpty
+                            ? service.description
+                            : service.shortDescription.trim().isNotEmpty
+                            ? service.shortDescription
+                            : 'تعرّف على تفاصيل هذه الخدمة ومتطلباتها.',
+                        style: const TextStyle(
+                          color: _muted,
+                          height: 1.8,
+                          fontSize: 15,
+                        ),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 22),
-                  const Text(
-                    'تقديم طلب لهذه الخدمة سيتاح بعد اكتمال النماذج الديناميكية.',
-                    style: TextStyle(color: _muted, fontSize: 13, height: 1.65),
+                  const SizedBox(height: 18),
+                  _AnimatedEntrance(
+                    delayMs: 120,
+                    child: Container(
+                      padding: const EdgeInsets.all(18),
+                      decoration: BoxDecoration(
+                        color: AppColors.softWhite,
+                        borderRadius: BorderRadius.circular(22),
+                        border: Border.all(color: AppColors.oatmeal),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.abyssalBlue.withValues(
+                              alpha: 0.06,
+                            ),
+                            blurRadius: 18,
+                            offset: const Offset(0, 8),
+                          ),
+                        ],
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Row(
+                            children: [
+                              Icon(
+                                Icons.assignment_outlined,
+                                color: AppColors.truffleTrouble,
+                                size: 18,
+                              ),
+                              SizedBox(width: 8),
+                              Text(
+                                'متطلبات الخدمة',
+                                style: TextStyle(
+                                  color: AppColors.abyssalBlue,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          const Text(
+                            'ابدأ بتعبئة البيانات الأساسية الخاصة بطلبك من خلال النموذج المرتبط بهذه الخدمة.',
+                            style: TextStyle(
+                              color: AppColors.blueFantastic,
+                              height: 1.7,
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          ServiceFormEntry(serviceId: widget.serviceId),
+                        ],
+                      ),
+                    ),
                   ),
                 ],
               ],
@@ -575,6 +704,7 @@ class _ServiceDetailPageState extends State<ServiceDetailPage> {
 
 class _ServiceCard extends StatelessWidget {
   const _ServiceCard({required this.service, required this.onTap});
+
   final CatalogService service;
   final VoidCallback onTap;
 
@@ -582,17 +712,17 @@ class _ServiceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: _surface,
-      elevation: 0.8,
-      shadowColor: AppColors.abyssalBlue.withValues(alpha: 0.12),
-      borderRadius: BorderRadius.circular(20),
+      elevation: 0.6,
+      shadowColor: AppColors.abyssalBlue.withValues(alpha: 0.08),
+      borderRadius: BorderRadius.circular(22),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(22),
         child: Container(
           padding: const EdgeInsets.all(17),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: _border.withValues(alpha: 0.70)),
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: _border.withValues(alpha: 0.72)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -600,11 +730,11 @@ class _ServiceCard extends StatelessWidget {
               Row(
                 children: [
                   Container(
-                    width: 37,
-                    height: 37,
+                    width: 40,
+                    height: 40,
                     decoration: BoxDecoration(
                       color: AppColors.palladian,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(14),
                     ),
                     child: const Icon(
                       Icons.design_services_outlined,
@@ -625,17 +755,34 @@ class _ServiceCard extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 9),
-              Text(
-                service.sectorName,
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.truffleTrouble,
-                ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.softWhite,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppColors.oatmeal),
+                    ),
+                    child: Text(
+                      service.sectorName,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.truffleTrouble,
+                      ),
+                    ),
+                  ),
+                ],
               ),
               if (service.shortDescription.trim().isNotEmpty) ...[
-                const SizedBox(height: 9),
+                const SizedBox(height: 10),
                 Text(
                   service.shortDescription,
                   maxLines: 2,
@@ -677,6 +824,7 @@ class _PageHeader extends StatelessWidget {
     required this.title,
     required this.subtitle,
   });
+
   final String eyebrow;
   final String title;
   final String subtitle;
@@ -693,8 +841,10 @@ class _PageHeader extends StatelessWidget {
 
 class _CatalogError extends StatelessWidget {
   const _CatalogError({required this.message, required this.onRetry});
+
   final String message;
   final VoidCallback onRetry;
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -733,6 +883,7 @@ class _CatalogError extends StatelessWidget {
 
 class _LoadingSection extends StatelessWidget {
   const _LoadingSection();
+
   @override
   Widget build(BuildContext context) {
     return const Padding(
@@ -744,7 +895,9 @@ class _LoadingSection extends StatelessWidget {
 
 class _EmptySection extends StatelessWidget {
   const _EmptySection({required this.message});
+
   final String message;
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -758,6 +911,28 @@ class _EmptySection extends StatelessWidget {
         textAlign: TextAlign.center,
         style: const TextStyle(color: _muted, fontSize: 15),
       ),
+    );
+  }
+}
+
+class _AnimatedEntrance extends StatelessWidget {
+  const _AnimatedEntrance({required this.child, this.delayMs = 0});
+
+  final Widget child;
+  final int delayMs;
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: Duration(milliseconds: 380 + delayMs),
+      curve: Curves.easeOutCubic,
+      builder: (context, value, _) {
+        return Transform.translate(
+          offset: Offset(0, (1 - value) * 18),
+          child: Opacity(opacity: value, child: child),
+        );
+      },
     );
   }
 }

@@ -42,6 +42,8 @@ INSTALLED_APPS = [
     'accounts.apps.AccountsConfig',
     'rest_framework_simplejwt.token_blacklist',
     "catalog.apps.CatalogConfig",
+    "service_forms.apps.ServiceFormsConfig",
+    "orders.apps.OrdersConfig",
 ]
 AUTH_USER_MODEL = 'accounts.User'
 

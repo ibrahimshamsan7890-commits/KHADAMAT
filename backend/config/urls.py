@@ -17,6 +17,8 @@ urlpatterns = [
         "api/catalog/",
         include("catalog.urls"),
     ),
+    path("api/forms/", include("service_forms.urls")),
+    path("api/orders/", include("orders.urls")),
 
     path(
         "api/health/",
